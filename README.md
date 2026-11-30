@@ -24,6 +24,11 @@ docker compose up -d --build
 
 The first search downloads model weights (~1 GB) and is slower than later ones.
 
+## Deploying to a server
+
+Follow **[DEPLOY.md](DEPLOY.md)**: a step-by-step VPS guide with automatic
+HTTPS (Caddy), backups and updates.
+
 ## Production checklist
 
 1. Put both services behind HTTPS; set `COOKIE_SECURE=true`,

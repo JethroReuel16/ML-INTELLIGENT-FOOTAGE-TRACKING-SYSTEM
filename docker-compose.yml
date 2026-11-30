@@ -39,12 +39,16 @@ services:
       DETECTOR_DEVICE: ${DETECTOR_DEVICE:-cpu}
       ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-false}
       ALLOWED_SOURCE_ROOTS: /footage
+      # Proxies trusted for X-Forwarded-For (real client IPs for login throttling).
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
     volumes:
       - backend-data:/data
       # Footage that "local" video sources may read (read-only).
       - ${FOOTAGE_DIR:-./footage}:/footage:ro
+    # Bound to this machine only: Docker-published ports bypass host firewalls.
+    # On a server, use docker-compose.prod.yml (HTTPS proxy) instead.
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
 
   frontend:
     build:
@@ -55,7 +59,7 @@ services:
     depends_on:
       - backend
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
 
 volumes:
   db-data:

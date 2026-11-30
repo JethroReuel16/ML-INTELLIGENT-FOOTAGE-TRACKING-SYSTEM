@@ -1,0 +1,25 @@
+# ML Footage Tracking System — reverse proxy (used by docker-compose.prod.yml).
+# Caddy obtains and renews the HTTPS certificate for SITE_DOMAIN automatically.
+
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	# API. No body-size limit (video uploads) and no response timeout:
+	# searches run synchronously and can take several minutes.
+	handle /api/* {
+		reverse_proxy backend:8000
+	}
+	handle /health* {
+		reverse_proxy backend:8000
+	}
+
+	# Web console.
+	handle {
+		reverse_proxy frontend:3000
+	}
+}

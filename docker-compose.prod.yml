@@ -1,0 +1,39 @@
+# Production override: HTTPS on one domain via Caddy (automatic Let's Encrypt).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Caddy serves /api/* and /health* from the backend and everything else from
+# the web console. Only ports 80 and 443 are exposed; the backend and frontend
+# are reachable only on the internal Docker network. See DEPLOY.md.
+# Requires Docker Compose v2.24+ (for `!reset`).
+
+services:
+  backend:
+    ports: !reset []
+    environment:
+      # Only Caddy can reach the backend, so its forwarded client IP is trusted.
+      FORWARDED_ALLOW_IPS: "*"
+
+  frontend:
+    ports: !reset []
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - frontend
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?set SITE_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  caddy-data:
+  caddy-config:
